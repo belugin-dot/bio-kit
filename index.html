@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Цвет в живой природе — Цифровой Атлас</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Martian+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f6fbff;
+    --surface:#ffffff;
+    --surface2:#eaf4ff;
+    --border:rgba(60,120,255,.15);
+    --accent:#2f6bff;
+    --accent2:#4aa3ff;
+    --accent3:#7cb8ff;
+    --text:#15345c;
+    --muted:#5f7ea8;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-mono: 'Martian Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: 18px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: .4;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 0 6vw;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 30%, rgba(125,255,212,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 20% 70%, rgba(212,125,255,0.05) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(255,217,125,0.03) 0%, transparent 60%);
+  }
+
+  nav {
+    padding: 2rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+  }
+
+  .nav-logo {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color .3s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+    padding: 4rem 0;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp .8s .2s forwards;
+  }
+
+  .hero-title {
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    max-width: 14ch;
+    opacity: 0;
+    animation: fadeUp .8s .4s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    margin-top: 2rem;
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: var(--muted);
+    max-width: 42ch;
+    opacity: 0;
+    animation: fadeUp .8s .6s forwards;
+  }
+
+  .hero-actions {
+    margin-top: 3rem;
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp .8s .8s forwards;
+  }
+
+  .btn {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: .9rem 2rem;
+    border: 1px solid;
+    transition: all .3s;
+    cursor: pointer;
+    background: none;
+  }
+
+  .btn-primary {
+    border-color: var(--accent);
+    color: var(--bg);
+    background: var(--accent);
+  }
+  .btn-primary:hover { background: transparent; color: var(--accent); }
+
+  .btn-secondary {
+    border-color: var(--border);
+    color: var(--muted);
+  }
+  .btn-secondary:hover { border-color: var(--muted); color: var(--text); }
+
+  .hero-bottom {
+    padding: 2rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    position: relative;
+    z-index: 10;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeIn 1s 1.2s forwards;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+  }
+
+  .stat { text-align: center; }
+  .stat-num {
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: var(--accent);
+    display: block;
+  }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .scroll-hint {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+  }
+  .scroll-hint::before {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 3rem;
+    background: linear-gradient(to bottom, transparent, var(--muted));
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 8rem 6vw; }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title em { font-style: italic; color: var(--accent2); }
+
+  /* ── CASES GRID ── */
+  .cases { background: var(--surface); }
+
+  .cases-grid {
+    margin-top: 4rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .case-card {
+    background: var(--bg);
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background .4s;
+  }
+
+  .case-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-accent, var(--accent));
+    transform: scaleX(0);
+    transition: transform .4s;
+    transform-origin: left;
+  }
+
+  .case-card:hover { background: var(--surface2); }
+  .case-card:hover::before { transform: scaleX(1); }
+
+  .case-num {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 2rem;
+  }
+
+  .case-palette {
+    display: flex;
+    gap: .4rem;
+    margin-bottom: 2rem;
+  }
+
+  .swatch {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    transition: transform .3s;
+  }
+  .case-card:hover .swatch { transform: scale(1.15); }
+
+  .case-title {
+    font-size: 1.6rem;
+    font-weight: 300;
+    margin-bottom: .8rem;
+  }
+
+  .case-desc {
+    font-size: .95rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .case-arrow {
+    position: absolute;
+    bottom: 2.5rem; right: 2.5rem;
+    width: 2.5rem; height: 2.5rem;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
+    font-size: 1rem;
+    transition: all .3s;
+  }
+  .case-card:hover .case-arrow {
+    border-color: var(--card-accent, var(--accent));
+    color: var(--card-accent, var(--accent));
+  }
+
+  /* ── SPECIES ATLAS ── */
+  .atlas-grid {
+    margin-top: 4rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 2rem;
+  }
+
+  .species-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: transform .4s, box-shadow .4s;
+    cursor: pointer;
+  }
+
+  .species-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+
+  .species-img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+    filter: saturate(1.1);
+    transition: filter .4s, transform .4s;
+  }
+  .species-card:hover .species-img {
+    filter: saturate(1.3);
+    transform: scale(1.03);
+  }
+
+  .species-img-wrap {
+    overflow: hidden;
+    position: relative;
+    height: 220px;
+  }
+
+  /* SVG placeholder images */
+  .species-visual {
+    width: 100%;
+    height: 220px;
+    display: block;
+  }
+
+  .species-body { padding: 1.8rem; }
+
+  .species-tag {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .6rem;
+  }
+
+  .species-name { font-size: 1.4rem; font-weight: 300; margin-bottom: .5rem; }
+  .species-latin { font-style: italic; color: var(--muted); font-size: .9rem; margin-bottom: 1.2rem; }
+
+  .color-strip {
+    display: flex;
+    gap: .3rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .color-chip {
+    flex: 1;
+    height: 6px;
+    border-radius: 0;
+  }
+
+  .color-codes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .code-badge {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    padding: .3rem .6rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+  .code-badge:hover { border-color: var(--accent); color: var(--accent); }
+
+  .code-dot {
+    width: .5rem; height: .5rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .species-function {
+    font-size: .9rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 1.4rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .species-function strong {
+    color: var(--accent2);
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  .species-rec {
+    font-size: .85rem;
+    color: var(--muted);
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  /* ── STRUCTURE ── */
+  .structure { background: var(--surface); }
+
+  .structure-grid {
+    margin-top: 4rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .str-item {
+    background: var(--bg);
+    padding: 2.5rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+
+  .str-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 1rem;
+  }
+
+  .str-title { font-size: 1.1rem; margin-bottom: .5rem; }
+  .str-text { font-size: .9rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── ABOUT ── */
+  .about-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .about-text p { color: var(--muted); margin-bottom: 1.2rem; font-size: 1rem; line-height: 1.7; }
+  .about-text p strong { color: var(--text); font-weight: 400; }
+
+  .about-credits {
+    background: var(--surface);
+    padding: 2.5rem;
+    border: 1px solid var(--border);
+  }
+
+  .credit-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.2rem;
+  }
+
+  .credit-item { margin-bottom: 1.2rem; }
+  .credit-role { font-family: var(--font-mono); font-size: .65rem; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+  .credit-name { font-size: 1.1rem; font-weight: 300; margin-top: .2rem; }
+  .credit-org { font-size: .85rem; color: var(--muted); font-style: italic; }
+
+  .project-tag {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: .65rem;
+    color: var(--muted);
+    letter-spacing: .08em;
+    line-height: 1.6;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2rem 6vw;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy {
+    font-family: var(--font-mono);
+    font-size: .6rem;
+    color: var(--muted);
+    letter-spacing: .1em;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-family: var(--font-mono);
+    font-size: .6rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    transition: color .3s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.85);
+    z-index: 900;
+    overflow-y: auto;
+    backdrop-filter: blur(4px);
+    animation: fadeIn .3s;
+  }
+
+  .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; padding: 4rem 2rem; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    max-width: 820px;
+    width: 100%;
+    position: relative;
+    animation: fadeUp .4s;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    background: none; border: 1px solid var(--border);
+    color: var(--muted);
+    width: 2rem; height: 2rem;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+    z-index: 10;
+  }
+  .modal-close:hover { border-color: var(--text); color: var(--text); }
+
+  .modal-visual { width: 100%; height: 320px; overflow: hidden; position: relative; }
+  .modal-visual svg { width: 100%; height: 100%; }
+  .modal-body { padding: 2.5rem; }
+  .modal-tag { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .15em; text-transform: uppercase; color: var(--accent); margin-bottom: .6rem; }
+  .modal-title { font-size: 2.2rem; font-weight: 300; margin-bottom: .3rem; }
+  .modal-latin { font-style: italic; color: var(--muted); font-size: 1rem; margin-bottom: 2rem; }
+
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem; }
+  .modal-section-title {
+    font-family: var(--font-mono);
+    font-size: .6rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .8rem;
+    padding-bottom: .5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-text { font-size: .95rem; color: var(--muted); line-height: 1.7; }
+  .modal-full { grid-column: 1 / -1; }
+
+  .palette-large {
+    display: flex;
+    gap: .8rem;
+    flex-wrap: wrap;
+  }
+
+  .palette-swatch {
+    text-align: center;
+    cursor: pointer;
+  }
+  .palette-swatch-color {
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: .4rem;
+    transition: transform .2s;
+  }
+  .palette-swatch:hover .palette-swatch-color { transform: scale(1.1); }
+  .palette-swatch-hex {
+    font-family: var(--font-mono);
+    font-size: .6rem;
+    color: var(--muted);
+    display: block;
+  }
+  .palette-swatch-rgb {
+    font-family: var(--font-mono);
+    font-size: .55rem;
+    color: var(--muted);
+    opacity: .6;
+    display: block;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: .65rem;
+    letter-spacing: .1em;
+    padding: .8rem 1.4rem;
+    z-index: 9999;
+    transform: translateY(2rem);
+    opacity: 0;
+    transition: all .3s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .7s, transform .7s;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .cases-grid { grid-template-columns: 1fr; }
+    .structure-grid { grid-template-columns: 1fr; }
+    .about-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .modal-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .hero-stats { gap: 1.5rem; }
+  }
+
+  @media (max-width: 600px) {
+    .hero-bottom { flex-direction: column; gap: 1rem; align-items: flex-start; }
+    .atlas-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <nav>
+    <div class="nav-logo">Атлас / Цвет в живой природе</div>
+    <ul class="nav-links">
+      <li><a href="#cases">Кейсы</a></li>
+      <li><a href="#atlas">Виды</a></li>
+      <li><a href="#structure">Структура</a></li>
+      <li><a href="#about">О проекте</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Цифровой справочник · 2026</p>
+    <h1 class="hero-title">Цвет в <em>живой</em> природе</h1>
+    <p class="hero-sub">Спектральный анализ биологических видов. Научные палитры для профессионального дизайна.</p>
+    <div class="hero-actions">
+      <a href="#atlas" class="btn btn-primary">Открыть атлас</a>
+      <a href="#cases" class="btn btn-secondary">Прикладные кейсы</a>
+    </div>
+  </div>
+
+  <div class="hero-bottom">
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">3</span>
+        <span class="stat-label">Кейса</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">12+</span>
+        <span class="stat-label">Видов</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">HEX·RGB</span>
+        <span class="stat-label">Форматы</span>
+      </div>
+    </div>
+    <div class="scroll-hint">Прокрутите вниз</div>
+  </div>
+</section>
+
+<!-- CASES -->
+<section class="cases" id="cases">
+  <p class="section-label reveal">Прикладные кейсы</p>
+  <h2 class="section-title reveal">Три направления <em>исследования</em></h2>
+
+  <div class="cases-grid reveal">
+    <div class="case-card" style="--card-accent: #7dffd4;" onclick="scrollToFilter('micro')">
+      <p class="case-num">01</p>
+      <div class="case-palette">
+        <div class="swatch" style="background:#3d6b4a;"></div>
+        <div class="swatch" style="background:#7aba8a;"></div>
+        <div class="swatch" style="background:#c5e8c0;"></div>
+        <div class="swatch" style="background:#f2faf0;"></div>
+        <div class="swatch" style="background:#1a3324;"></div>
+      </div>
+      <h3 class="case-title">Микромир</h3>
+      <p class="case-desc">Цветовые ритмы растительных тканей и срезов под микроскопом. Абстрактные паттерны из структур клеточных слоёв.</p>
+      <div class="case-arrow">→</div>
+    </div>
+
+    <div class="case-card" style="--card-accent: #ffd97d;" onclick="scrollToFilter('kursk')">
+      <p class="case-num">02</p>
+      <div class="case-palette">
+        <div class="swatch" style="background:#8b7355;"></div>
+        <div class="swatch" style="background:#c4a96a;"></div>
+        <div class="swatch" style="background:#e8d5a3;"></div>
+        <div class="swatch" style="background:#4a6741;"></div>
+        <div class="swatch" style="background:#2c3e1e;"></div>
+      </div>
+      <h3 class="case-title">Заповедная Курская область</h3>
+      <p class="case-desc">Сезонные палитры ландшафтов Центрально-Черноземного заповедника. Региональная идентичность в цвете.</p>
+      <div class="case-arrow">→</div>
+    </div>
+
+    <div class="case-card" style="--card-accent: #d47dff;" onclick="scrollToFilter('ocean')">
+      <p class="case-num">03</p>
+      <div class="case-palette">
+        <div class="swatch" style="background:#0a1628;"></div>
+        <div class="swatch" style="background:#0d3060;"></div>
+        <div class="swatch" style="background:#00a8ff;"></div>
+        <div class="swatch" style="background:#7dfff0;"></div>
+        <div class="swatch" style="background:#ff7dfa;"></div>
+      </div>
+      <h3 class="case-title">Глубокий океан</h3>
+      <p class="case-desc">Схемы биолюминесценции морских организмов. Футуристичные и высокотехнологичные интерфейсы.</p>
+      <div class="case-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<!-- ATLAS -->
+<section id="atlas" style="padding-top: 6rem; padding-bottom: 6rem; padding-left: 6vw; padding-right: 6vw;">
+  <p class="section-label reveal">Каталог видов</p>
+  <h2 class="section-title reveal">Спектральный <em>атлас</em></h2>
+
+  <!-- Filter tabs -->
+  <div style="margin-top:2.5rem; margin-bottom:3rem; display:flex; gap:.6rem; flex-wrap:wrap;" class="reveal" id="filter-bar">
+    <button class="btn btn-primary filter-btn active" data-filter="all" onclick="filterCards('all')">Все</button>
+    <button class="btn btn-secondary filter-btn" data-filter="micro" onclick="filterCards('micro')">Микромир</button>
+    <button class="btn btn-secondary filter-btn" data-filter="kursk" onclick="filterCards('kursk')">Курская область</button>
+    <button class="btn btn-secondary filter-btn" data-filter="ocean" onclick="filterCards('ocean')">Глубокий океан</button>
+  </div>
+
+  <div class="atlas-grid" id="atlas-grid">
+    <!-- Cards injected by JS -->
+  </div>
+</section>
+
+<!-- STRUCTURE -->
+<section class="structure" id="structure">
+  <p class="section-label reveal">Методология</p>
+  <h2 class="section-title reveal">Структура <em>карточки</em></h2>
+  <p style="color:var(--muted); max-width:55ch; margin-bottom:0;" class="reveal">Каждый объект атласа описывается по единому стандарту, объединяющему науку и практику дизайна.</p>
+
+  <div class="structure-grid reveal" style="margin-top:4rem;">
+    <div class="str-item">
+      <div class="str-icon">⬜</div>
+      <div>
+        <p class="str-title">Макрокарточка объекта</p>
+        <p class="str-text">Высококачественное изображение биологического вида, позволяющее изучить текстуру и градиенты в деталях.</p>
+      </div>
+    </div>
+    <div class="str-item">
+      <div class="str-icon">◈</div>
+      <div>
+        <p class="str-title">Спектральный анализ</p>
+        <p class="str-text">Инструментальное извлечение ключевых цветов с точными цифровыми кодами в форматах HEX и RGB.</p>
+      </div>
+    </div>
+    <div class="str-item">
+      <div class="str-icon">◉</div>
+      <div>
+        <p class="str-title">Биологический профиль</p>
+        <p class="str-text">Научное описание функции окраски: маскировка, привлечение партнёра, предупреждение хищников.</p>
+      </div>
+    </div>
+    <div class="str-item">
+      <div class="str-icon">◇</div>
+      <div>
+        <p class="str-title">Профессиональные рекомендации</p>
+        <p class="str-text">Экспертные советы по применению палитры в брендинге, веб-дизайне и проектировании интерьеров.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-text reveal">
+      <p class="section-label">О проекте</p>
+      <h2 class="section-title" style="margin-bottom:2rem;">«Генетический код <em>дизайна</em>»</h2>
+      <p>Цифровой справочник создан в рамках проекта <strong>«Генетический код дизайна: от природных пигментов к цифровым интерфейсам»</strong> — исследования на стыке биологии, технологий и профессионального дизайна.</p>
+      <p>Атлас документирует цветовые решения живой природы, выработанные миллионами лет эволюции, и переводит их в профессиональные инструменты для дизайнеров.</p>
+      <p>Каждая палитра подкреплена научным контекстом: мы не просто называем цвет — мы объясняем, <strong>почему</strong> он возник и как использовать эту логику в визуальных коммуникациях.</p>
+    </div>
+
+    <div class="reveal">
+      <div class="about-credits">
+        <p class="credit-label">Авторы проекта</p>
+
+        <div class="credit-item">
+          <p class="credit-role">Руководитель проекта</p>
+          <p class="credit-name">Белугин А.В.</p>
+          <p class="credit-org">Преподаватель ОБПОУ «КИТ»</p>
+        </div>
+
+        <div class="credit-item">
+          <p class="credit-role">Автор-исследователь</p>
+          <p class="credit-name">Калинович П.М.</p>
+          <p class="credit-org">Студент направления «Дизайн»</p>
+        </div>
+
+        <div class="project-tag">
+          Проект «Вместе к результату»<br>
+          ОБПОУ «Колледж информационных технологий»<br>
+          Курская область · 2026
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p class="footer-copy">© 2026 Цвет в живой природе · ОБПОУ «КИТ»</p>
+  <ul class="footer-links">
+    <li><a href="#home">Наверх</a></li>
+    <li><a href="#atlas">Атлас</a></li>
+    <li><a href="#about">О проекте</a></li>
+  </ul>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modal-inner">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <div class="modal-visual" id="modal-visual"></div>
+    <div class="modal-body">
+      <p class="modal-tag" id="modal-tag"></p>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <p class="modal-latin" id="modal-latin"></p>
+      <div class="palette-large" id="modal-palette"></div>
+      <div class="modal-grid">
+        <div>
+          <p class="modal-section-title">Биологическая функция</p>
+          <p class="modal-text" id="modal-function"></p>
+        </div>
+        <div>
+          <p class="modal-section-title">Дизайн-рекомендации</p>
+          <p class="modal-text" id="modal-rec"></p>
+        </div>
+        <div class="modal-full">
+          <p class="modal-section-title">Коды цветов</p>
+          <div id="modal-codes" style="display:flex;flex-wrap:wrap;gap:.5rem;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Скопировано!</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const species = [
+  {
+    id: 1,
+    filter: 'micro',
+    tag: 'Микромир',
+    name: 'Лист берёзы',
+    latin: 'Betula pendula',
+    photo:'https://images.unsplash.com/photo-1511497584788-876760111969?w=1200',
+    colors: ['#1a3d1e','#2d6b34','#5a9e62','#a8d4a0','#dff0da','#f5faf4'],
+    function: 'Хлорофилл поглощает красный и синий свет для фотосинтеза, отражая зелёный. Градиент насыщенности от прожилок к краю листа регулирует распределение ассимиляции.',
+    rec: 'Эта палитра идеальна для экологических брендов, органической косметики и продуктов. Тёмные зелёные оттенки создают ощущение глубины и надёжности.',
+    svgGrad: ['#1a3d1e','#2d6b34','#5a9e62','#a8d4a0']
+  },
+  {
+    id: 2,
+    filter: 'micro',
+    tag: 'Микромир',
+    name: 'Срез сосны',
+    latin: 'Pinus sylvestris',
+    photo:'https://images.unsplash.com/photo-1425913397330-cf8af2ff40a1e?w=1200',
+    colors: ['#3b1f0a','#7a4520','#c4834a','#e8b87a','#f5ddb5','#faf3e6'],
+    function: 'Годовые кольца отражают историю роста дерева. Тёплые янтарные тона смол — природная защита от патогенов и насекомых.',
+    rec: 'Тёплая деревянная палитра подходит для крафтовых брендов, деревообработки, экологического строительства и аутентичных ресторанных проектов.',
+    svgGrad: ['#3b1f0a','#7a4520','#c4834a','#e8b87a']
+  },
+  {
+    id: 3,
+    filter: 'micro',
+    tag: 'Микромир',
+    name: 'Лишайник на камне',
+    latin: 'Xanthoria parietina',
+    photo:'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=1200',
+    colors: ['#6b6b3a','#b5b040','#d4c84a','#f0e070','#8c8c60','#c8c8a0'],
+    function: 'Оранжево-жёлтые пигменты (пареитин) защищают от UV-излучения. Контрастный рисунок помогает идентифицировать партнёра при размножении.',
+    rec: 'Необычная кислотно-землистая гамма для авангардных проектов в моде, арт-институциях, современных галереях и концептуальных брендах.',
+    svgGrad: ['#6b6b3a','#b5b040','#d4c84a','#f0e070']
+  },
+  {
+    id: 4,
+    filter: 'kursk',
+    tag: 'Курская область',
+    name: 'Меловая степь',
+    latin: 'Центрально-Черноземный заповедник',
+    photo:'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=1200',
+    colors: ['#f5f0e0','#d4c896','#a89060','#7a6840','#4a3c20','#c8e0b0'],
+    function: 'Открытые ландшафты меловых отложений создают уникальную цветовую среду. Серебристые ковыли и жёлтые злаки определяют летний колорит.',
+    rec: 'Благородная нейтральная палитра для архитектуры, минималистичного интерьера, люксовых брендов и изданий о природном наследии.',
+    svgGrad: ['#4a3c20','#a89060','#d4c896','#f5f0e0']
+  },
+  {
+    id: 5,
+    filter: 'kursk',
+    tag: 'Курская область',
+    name: 'Дубравный лес',
+    latin: 'Quercus robur · осень',
+    photo:'https://images.unsplash.com/photo-1507371341162-763b5e419408?w=1200',
+    colors: ['#1c2c10','#3d5a1e','#8a6020','#c4903a','#e8c060','#f5e8b0'],
+    function: 'Осенние антоцианы и каротиноиды — защита листьев при деградации хлорофилла. Дерево «переводит» ресурсы обратно до листопада.',
+    rec: 'Тёплая осенняя гамма работает в сезонных кампаниях, идентичности продуктов питания, крафтовых упаковках и туристических проектах.',
+    svgGrad: ['#1c2c10','#8a6020','#c4903a','#e8c060']
+  },
+  {
+    id: 6,
+    filter: 'kursk',
+    tag: 'Курская область',
+    name: 'Зимний ландшафт',
+    latin: 'Центрально-Черноземный заповедник · зима',
+    photo:'https://images.unsplash.com/photo-1511131341194-24e2eeeebb09?w=1200',
+    colors: ['#e8eef5','#b8cce0','#7a9ab8','#4a6880','#1c3c58','#0a1e30'],
+    function: 'Синеватые тени на снегу — результат рассеяния Рэлея. Белизна снега обеспечивает маскировку для зимующих видов.',
+    rec: 'Чистая холодная палитра для технологических брендов, зимних коллекций, медицины, финансового сектора.',
+    svgGrad: ['#0a1e30','#4a6880','#b8cce0','#e8eef5']
+  },
+  {
+    id: 7,
+    filter: 'ocean',
+    tag: 'Глубокий океан',
+    name: 'Гребневик',
+    latin: 'Mnemiopsis leidyi',
+    photo:'https://images.unsplash.com/photo-1583212292454-1fe6229603b7?w=1200',
+    colors: ['#050d1a','#082040','#0a4080','#0080c0','#00c8f0','#80fff8'],
+    function: 'Иризирующие реснички рассеивают свет как призма, создавая радужный эффект. Это не биолюминесценция, а структурная окраска.',
+    rec: 'Ультра-технологичная гамма для hi-tech интерфейсов, криптовалютных проектов, AR/VR-продуктов и инновационных брендов.',
+    svgGrad: ['#050d1a','#0a4080','#00c8f0','#80fff8']
+  },
+  {
+    id: 8,
+    filter: 'ocean',
+    tag: 'Глубокий океан',
+    name: 'Глубоководная медуза',
+    latin: 'Atolla wyvillei',
+    photo:'https://images.unsplash.com/photo-1545671913-b89ac1b4ac10?w=1200',
+    colors: ['#030810','#0a1530','#200050','#500080','#a000c0','#ff00ff'],
+    function: 'Биолюминесцентная «сигнализация тревоги» привлекает более крупных хищников к нападающему. Красный свет невидим на глубине — идеальная маскировка.',
+    rec: 'Смелая неоново-фиолетовая гамма для ночных клубов, модных коллекций, игровых проектов, beauty-брендов авангардного направления.',
+    svgGrad: ['#030810','#200050','#a000c0','#ff00ff']
+  },
+  {
+    id: 9,
+    filter: 'ocean',
+    tag: 'Глубокий океан',
+    name: 'Ангелfish-рыба-хирург',
+    latin: 'Acanthurus leucosternon',
+    photo:'https://images.unsplash.com/photo-1520637836862-4d197d17c55a?w=1200',
+    colors: ['#0a2040','#0050a0','#0090e0','#00d0ff','#ffffff','#ffcc00'],
+    function: 'Яркая окраска рифовых рыб — территориальные сигналы и опознавание особей своего вида. Жёлтый хвост контрастирует с синим телом для максимального визуального эффекта.',
+    rec: 'Энергичная морская палитра с акцентом для спортивных брендов, летних кампаний, туризма и продуктов детского рынка.',
+    svgGrad: ['#0a2040','#0090e0','#00d0ff','#ffffff']
+  }
+];
+
+// ── RENDER CARDS ──────────────────────────────────────────────────────────────
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `${r}, ${g}, ${b}`;
+}
+
+function makeSVGGradient(colors, id) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1">
+        ${colors.map((c,i) => `<stop offset="${i/(colors.length-1)*100}%" stop-color="${c}"/>`).join('')}
+      </linearGradient>
+    </defs>
+    <rect width="800" height="220" fill="url(#g${id})"/>
+    <rect width="800" height="220" fill="url(#noise${id})" opacity="0.08"/>
+    ${generateOrbs(colors, id)}
+  </svg>`;
+}
+
+function generateOrbs(colors, id) {
+  let out = '';
+  const positions = [[200,80],[500,140],[100,180],[650,60],[350,110]];
+  colors.slice(0,5).forEach((c,i) => {
+    const [cx,cy] = positions[i] || [400,110];
+    const r = 40 + i*15;
+    out += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" opacity="0.35"/>`;
+  });
+  return out;
+}
+
+function renderCards(filter = 'all') {
+  const grid = document.getElementById('atlas-grid');
+  const filtered = filter === 'all' ? species : species.filter(s => s.filter === filter);
+  grid.innerHTML = filtered.map(s => `
+    <div class="species-card" onclick="openModal(${s.id})">
+      <div class="species-img-wrap">
+         <img class="species-img" src="${s.photo}" alt="${s.name}">
+      </div>
+      <div class="species-body">
+        <p class="species-tag">${s.tag}</p>
+        <h3 class="species-name">${s.name}</h3>
+        <p class="species-latin">${s.latin}</p>
+        <div class="color-strip">
+          ${s.colors.map(c => `<div class="color-chip" style="background:${c};"></div>`).join('')}
+        </div>
+        <div class="color-codes">
+          ${s.colors.slice(0,4).map(c => `
+            <div class="code-badge" onclick="copyColor(event,'${c}')">
+              <span class="code-dot" style="background:${c};"></span>${c}
+            </div>
+          `).join('')}
+        </div>
+        <p class="species-function"><strong>Функция:</strong> ${s.function.slice(0,100)}…</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── FILTER ────────────────────────────────────────────────────────────────────
+function filterCards(f) {
+  renderCards(f);
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    const isActive = btn.dataset.filter === f;
+    btn.classList.toggle('btn-primary', isActive);
+    btn.classList.toggle('btn-secondary', !isActive);
+    btn.classList.toggle('active', isActive);
+  });
+}
+
+function scrollToFilter(f) {
+  filterCards(f);
+  document.getElementById('atlas').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openModal(id) {
+  const s = species.find(x => x.id === id);
+  if (!s) return;
+
+  document.getElementById('modal-tag').textContent = s.tag;
+  document.getElementById('modal-title').textContent = s.name;
+  document.getElementById('modal-latin').textContent = s.latin;
+  document.getElementById('modal-function').textContent = s.function;
+  document.getElementById('modal-rec').textContent = s.rec;
+  document.getElementById('modal-visual').innerHTML=`<img class='species-img' style='height:100%;width:100%' src='${s.photo}'>`;
+
+  document.getElementById('modal-palette').innerHTML = s.colors.map(c => `
+    <div class="palette-swatch" onclick="copyColor(event,'${c}')">
+      <div class="palette-swatch-color" style="background:${c};"></div>
+      <span class="palette-swatch-hex">${c}</span>
+      <span class="palette-swatch-rgb">rgb(${hexToRgb(c)})</span>
+    </div>
+  `).join('');
+
+  document.getElementById('modal-codes').innerHTML = s.colors.map(c => `
+    <div class="code-badge" onclick="copyColor(event,'${c}')">
+      <span class="code-dot" style="background:${c};"></span>
+      ${c} · rgb(${hexToRgb(c)})
+    </div>
+  `).join('');
+
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) closeModalDirect();
+}
+
+function closeModalDirect() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+// ── COPY ──────────────────────────────────────────────────────────────────────
+function copyColor(e, hex) {
+  e.stopPropagation();
+  navigator.clipboard.writeText(hex).then(() => showToast('Скопировано: ' + hex));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ── REVEAL ON SCROLL ──────────────────────────────────────────────────────────
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderCards();
+</script>
+</body>
+</html>
